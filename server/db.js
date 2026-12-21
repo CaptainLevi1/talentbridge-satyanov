@@ -66,6 +66,7 @@ class UnifiedDatabase {
           : `PostgreSQL (Render Cloud, схема ${this.schema})`;
         await this.createTablesPostgres();
         await this.seedIfEmpty();
+        await this.ensureAdminFullName();
         return;
       } catch (err) {
         console.warn('[DB] PostgreSQL недоступен, переключение на локальную SQLite:', err.message);
@@ -80,6 +81,11 @@ class UnifiedDatabase {
     this.dbLabel = `SQLite (${path.basename(SQLITE_PATH)})`;
     await this.createTablesSqlite();
     await this.seedIfEmpty();
+    await this.ensureAdminFullName();
+  }
+
+  async ensureAdminFullName() {
+    await this.query("UPDATE users SET full_name = $1 WHERE username = $2", ['Сатьянов Константин Денисович', 'admin']);
   }
 
   translateToSqlite(sql, params) {
@@ -269,7 +275,7 @@ class UnifiedDatabase {
 
     await this.transaction(async (tx) => {
       const users = [
-        ['admin', hashPassword('admin123'), 'Сатьянов Константин Дмитриевич', 'admin'],
+        ['admin', hashPassword('admin123'), 'Сатьянов Константин Денисович', 'admin'],
         ['hr_kostya', hashPassword('kostya123'), 'Миронова Екатерина Олеговна', 'recruiter'],
         ['viewer', hashPassword('viewer123'), 'Громов Алексей Сергеевич', 'viewer']
       ];
