@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TalentBridge — Система подбора кандидатов (Сатьянов К.Д.)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="auth-screen" class="auth-backdrop">
+    <div class="auth-orb orb-a"></div>
+    <div class="auth-orb orb-b"></div>
+    <div class="auth-card">
+      <div class="brand-lockup">
+        <div class="brand-emblem">TB</div>
+        <div>
+          <div class="brand-name">TalentBridge</div>
+          <div class="brand-tag">Банк данных вакансий и подбора кандидатов • ПР 1–7</div>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth-tab="login" type="button">Вход</button>
+        <button class="auth-tab" data-auth-tab="register" type="button">Регистрация</button>
+      </div>
+
+      <form id="login-form" class="stack-form">
+        <label class="field">
+          <span>Логин</span>
+          <input id="login-user" type="text" placeholder="admin" required>
+        </label>
+        <label class="field">
+          <span>Пароль</span>
+          <input id="login-pass" type="password" placeholder="••••••" required>
+        </label>
+        <div id="login-error" class="form-error" hidden></div>
+        <button class="btn btn-primary btn-full" type="submit">Войти в TalentBridge</button>
+
+        <div class="demo-panel">
+          <div class="demo-panel-title">Быстрый вход для демонстрации (БД №1 — Сатьянов К.Д.):</div>
+          <div class="demo-pills">
+            <button type="button" class="demo-pill" data-demo-u="admin" data-demo-p="admin123">
+              <strong>admin</strong><span>Администратор</span>
+            </button>
+            <button type="button" class="demo-pill" data-demo-u="hr_kostya" data-demo-p="kostya123">
+              <strong>hr_kostya</strong><span>Рекрутер</span>
+            </button>
+            <button type="button" class="demo-pill" data-demo-u="viewer" data-demo-p="viewer123">
+              <strong>viewer</strong><span>Наблюдатель</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <form id="register-form" class="stack-form" hidden>
+        <label class="field">
+          <span>ФИО сотрудника</span>
+          <input id="reg-fullname" type="text" placeholder="Сатьянов Константин Дмитриевич" required>
+        </label>
+        <label class="field">
+          <span>Логин</span>
+          <input id="reg-user" type="text" placeholder="satyanov_hr" required>
+        </label>
+        <label class="field">
+          <span>Пароль (от 6 символов)</span>
+          <input id="reg-pass" type="password" placeholder="••••••" required>
+        </label>
+        <label class="field">
+          <span>Роль в системе</span>
+          <select id="reg-role">
+            <option value="recruiter">Рекрутер (подбор и редактирование БД)</option>
+            <option value="viewer">Наблюдатель (только просмотр и поиск)</option>
+          </select>
+        </label>
+        <div id="reg-error" class="form-error" hidden></div>
+        <button class="btn btn-primary btn-full" type="submit">Создать аккаунт</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell" hidden>
+    <header class="top-navbar">
+      <div class="nav-brand">
+        <div class="brand-emblem sm">TB</div>
+        <div>
+          <div class="nav-title">TalentBridge</div>
+          <div class="nav-sub" id="db-badge">Подключение к БД...</div>
+        </div>
+      </div>
+
+      <nav class="top-nav-links" id="main-nav">
+        <button class="nav-link active" data-view="dashboard" type="button">Обзор</button>
+        <button class="nav-link" data-view="matcher" type="button">Подбор кандидата</button>
+        <button class="nav-link" data-view="vacancies" type="button">Вакансии</button>
+        <button class="nav-link" data-view="candidates" type="button">Кандидаты</button>
+        <button class="nav-link" data-view="selections" type="button">Отклики и SQL</button>
+        <button class="nav-link" data-view="diagnostics" type="button">ПЗ 4–5 Защита</button>
+        <button class="nav-link" data-view="optimization" type="button">ПЗ 6–7 Оптимизация</button>
+        <button class="nav-link" data-view="departments" type="button">Отделы</button>
+        <button class="nav-link" data-view="users" id="nav-users-btn" type="button" hidden>Пользователи</button>
+      </nav>
+
+      <div class="nav-user">
+        <div class="user-chip">
+          <span class="user-dot"></span>
+          <div>
+            <div class="user-chip-name" id="current-user-name">—</div>
+            <div class="user-chip-role" id="current-user-role">—</div>
+          </div>
+        </div>
+        <button id="logout-btn" class="btn btn-ghost btn-sm" type="button">Выйти</button>
+      </div>
+    </header>
+
+    <main class="page-container">
+      <div class="page-header">
+        <div>
+          <h1 id="page-title">Обзор системы</h1>
+          <p id="page-subtitle" class="muted">Сводка по кадровому банку данных TalentBridge</p>
+        </div>
+        <div id="page-actions" class="page-actions"></div>
+      </div>
+      <div id="view-root" class="view-root"></div>
+    </main>
+
+    <footer class="app-footer">
+      <span>TalentBridge HR • Практические работы № 1–7 по ТРПО • Выполнил: Сатьянов К.Д. (гр. 481)</span>
+      <span id="footer-db-info" class="mono">БД: talentbridge_satyanov</span>
+    </footer>
+  </div>
+
+  <div id="modal-layer" class="modal-layer" hidden></div>
+  <div id="toast-layer" class="toast-layer"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

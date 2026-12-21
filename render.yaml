@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: talentbridge-satyanov
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_SCHEMA
+        value: talentbridge_satyanov
+      - key: DATABASE_URL
+        fromDatabase:
+          name: talentbridge-satyanov-db
+          property: connectionString
+
+databases:
+  - name: talentbridge-satyanov-db
+    databaseName: talentbridge_satyanov
+    user: talentbridge_user
+    region: frankfurt
+    plan: free
